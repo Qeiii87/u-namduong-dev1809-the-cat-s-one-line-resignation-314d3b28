@@ -5,18 +5,32 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 void here;
 
-const resignation =
-  "Dear Management, effective immediately I resign: my 6 a.m. yowling was ignored and the bathroom door closed; please forward my meals next door.";
+const salutation = "Dear Management, effective immediately I resign:";
+const grievances =
+  "my 6 a.m. yowling was ignored and the bathroom door closed;";
+const forwardingOrder = "please forward my meals next door.";
+const resignation = [salutation, grievances, forwardingOrder].join(" ");
 
-const words = resignation.trim().split(/\s+/).length;
-if (words > 25) {
-  throw new Error(`resignation is ${words} words, over the 25-word cap`);
-}
-if (resignation.length > 200) {
-  throw new Error(`resignation is ${resignation.length} characters, over the 200-character cap`);
+function assertWithinCaps(letter: string): void {
+  const wordCount = letter.trim().split(/\s+/).length;
+  if (wordCount > 25) {
+    throw new Error(`letter runs ${wordCount} words, past the 25-word limit`);
+  }
+  if (letter.length > 200) {
+    throw new Error(`letter runs ${letter.length} characters, past the 200-character limit`);
+  }
+  if (letter.includes("\n")) {
+    throw new Error("the resignation must stay on a single line");
+  }
 }
 
-const target = "/output/entry.txt";
-mkdirSync(dirname(target), { recursive: true });
-writeFileSync(target, resignation + "\n", "utf8");
+assertWithinCaps(resignation);
+
+function leaveNoteOnCounter(letter: string): void {
+  const counterPath = "/output/entry.txt";
+  mkdirSync(dirname(counterPath), { recursive: true });
+  writeFileSync(counterPath, `${letter}\n`, "utf8");
+}
+
+leaveNoteOnCounter(resignation);
 console.log(resignation);
